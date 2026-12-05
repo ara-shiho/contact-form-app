@@ -22,7 +22,6 @@ class TagRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'tag_ids' => 'nullable|array|integer|exists:tags,id',
         ];
     }
 }
