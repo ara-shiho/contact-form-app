@@ -31,30 +31,23 @@ class ContactRequest extends FormRequest
             'building' => 'nullable|string|max:255',
             'category_id' => 'required|integer|exists:categories,id',
             'detail' => 'required|string|max:120',
+            'tag_ids' => ['nullable', 'array'],
+            'tag_ids.*' => ['integer', 'exists:tags,id'],
         ];
+    }
 
-        eturn [
+        public function messages(): array
+        {
+        return [
             'first_name.required' => '姓を入力して下さい',
-            'first_name.string' => '姓を文字列で入力してください',
-            'first_name.max' => '姓を255文字以下で入力してください',
             'last_name.required' => '名を入力してください',
-            'last_name.string' => '名を文字列で入力してください',
-            'last_name.max' => '名を255文字以内で入力してください',
             'gender.required' => '性別を選択してください',
             'email.required' => 'メールアドレスを入力してください',
             'email.email' => 'メールアドレスはメールアドレス形式で入力して下さい',
-            'email.max' => 'メールアドレスを255文字以内で入力してください',
             'tel.required' => '電話番号を入力してください',
-            'tel.string' => '電話番号を文字列で入力してください',
-            'tel.regex' => '電話番号を10桁から11桁で入力してください'
             'address.required' => '住所を入力してください',
-            'address.string' => '住所を文字列で入力してください',
-            'address.max' => '255文字以内で入力してください',
-            'building.string' => '建物名を文字列で入力してください',
-            'building.max' => '建物名を255文字以内で入力してください',
             'category_id.required' => 'お問い合わせの種類を選択してください',
             'detail.required' => 'お問い合わせ内容を入力してください',
-            'detail.string' => '問い合わせ内容を文字列で入力してください',
         ];
-    }
+        }
 }
