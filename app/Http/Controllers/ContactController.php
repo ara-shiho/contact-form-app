@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Http\Requests\ContactRequest;
-use App\Http\Requests\TagRequest;
-use App\Models\Contact;
 use App\Models\Category;
+use App\Models\Contact;
 use App\Models\Tag;
+use Illuminate\Http\Request;
 
 class ContactController extends Controller
 {
@@ -18,6 +17,7 @@ class ContactController extends Controller
     {
         $categories = Category::all();
         $tags = Tag::all();
+
         return view('contact.index', compact('categories', 'tags'));
     }
 
@@ -27,10 +27,12 @@ class ContactController extends Controller
     public function confirm(ContactRequest $request)
     {
         $validated = $request->validated();
-        $category = Category::find($validated['category_id']);
-        $tags = Tag::find($validated['tag_ids']);
+        $tagIds = $validated['tag_ids'] ?? [];
 
-        return view('contact.confirm', compact('validated','category', 'tags'));
+        $category = Category::find($validated['category_id']);
+        $tags = ! empty($tagIds) ? Tag::find($tagIds) : collect();
+
+        return view('contact.confirm', compact('validated', 'category', 'tags'));
     }
 
     /**
@@ -39,6 +41,8 @@ class ContactController extends Controller
     public function store(ContactRequest $request)
     {
         $validated = $request->validated();
+        $tagIds = $validated['tag_ids'] ?? [];
+
         $contact = Contact::create($validated);
         $contact->tags()->attach($validated['tag_ids']);
 
@@ -49,8 +53,9 @@ class ContactController extends Controller
     {
         return view('contact.thanks');
     }
+
     public function back(Request $request)
     {
-    return redirect()->route('contact.index')->withInput($request->except('_token'));
+        return redirect()->route('contact.index')->withInput($request->except('_token'));
     }
 }

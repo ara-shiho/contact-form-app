@@ -10,15 +10,15 @@ class Contact extends Model
     use HasFactory;
 
     protected $fillable = [
-            'category_id',
-            'first_name',
-            'last_name',
-            'gender',
-            'email',
-            'tel',
-            'address',
-            'building',
-            'detail',
+        'category_id',
+        'first_name',
+        'last_name',
+        'gender',
+        'email',
+        'tel',
+        'address',
+        'building',
+        'detail',
     ];
 
     public function tags()
@@ -29,5 +29,5 @@ class Contact extends Model
     public function category()
     {
         return $this->belongsTo(Category::class);
-    }        
+    }
 }
