@@ -33,7 +33,7 @@ class CreateNewUser implements CreatesNewUsers
             ],
             'password' => $this->passwordRules(),
         ],
-        [
+            [
                 'name.required' => 'お名前を入力してください',
                 'email.required' => 'メールアドレスを入力してください',
                 'email.email' => 'メールアドレスはメール形式で入力してください',
@@ -41,7 +41,6 @@ class CreateNewUser implements CreatesNewUsers
                 'password.min' => 'パスワードは8文字以上で入力してください',
                 'password.confirmed' => 'パスワードが一致しません',
             ])->validate();
-        
 
         return User::create([
             'name' => $input['name'],

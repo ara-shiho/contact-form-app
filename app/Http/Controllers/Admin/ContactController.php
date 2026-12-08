@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\ContactRequest;
-use App\Http\Requests\TagRequest;
-use App\Models\Contact;
+use App\Http\Requests\ContactSearchRequest;
 use App\Models\Category;
+use App\Models\Contact;
 use App\Models\Tag;
 
 class ContactController extends Controller
@@ -15,55 +13,40 @@ class ContactController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
-{
-    $query = Contact::with(['category', 'tags']);
-
-    if ($request->filled('keyword')) {
-        $keyword = $request->input('keyword');
-        $query->where(function ($q) use ($keyword) {
-            $q->where('last_name', 'like', '%' . $keyword . '%')
-              ->orWhere('first_name', 'like', '%' . $keyword . '%')
-              ->orWhere('email', 'like', '%' . $keyword . '%');
-        });
-    }
-
-    if ($request->filled('gender') && $request->input('gender') != 0) {
-        $query->where('gender', $request->input('gender'));
-    }
-
-    if ($request->filled('category_id')) {
-        $query->where('category_id', $request->input('category_id'));
-    }
-
-    if ($request->filled('date')) {
-        $query->whereDate('created_at', $request->input('date'));
-    }
-
-    $contacts = $query->latest()
-        ->paginate(7)
-        ->withQueryString();
-
-    $categories = Category::all();
-    $tags = Tag::all();
-
-    return view('admin.index', compact('contacts', 'categories', 'tags'));
-}
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create(TagRequest $request)
+    public function index(ContactSearchRequest $request)
     {
-        //
-    }
+        $filters = $request->validated();
+        $query = Contact::with(['category', 'tags']);
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store()
-    {
-        //
+        if (! empty($filters['keyword'])) {
+            $keyword = $filters['keyword'];
+            $query->where(function ($q) use ($keyword) {
+                $q->where('last_name', 'like', '%'.$keyword.'%')
+                    ->orWhere('first_name', 'like', '%'.$keyword.'%')
+                    ->orWhere('email', 'like', '%'.$keyword.'%');
+            });
+        }
+
+        if (! empty($filters['gender'])) {
+            $query->where('gender', $filters['gender']);
+        }
+
+        if (! empty($filters['category_id'])) {
+            $query->where('category_id', $filters['category_id']);
+        }
+
+        if (! empty($filters['date'])) {
+            $query->whereDate('created_at', $filters['date']);
+        }
+
+        $contacts = $query->latest()
+            ->paginate(7)
+            ->withQueryString();
+
+        $categories = Category::all();
+        $tags = Tag::all();
+
+        return view('admin.index', compact('contacts', 'categories', 'tags'));
     }
 
     /**
@@ -74,22 +57,6 @@ class ContactController extends Controller
         $contact = Contact::findOrFail($id);
 
         return view('admin.show', compact('contact'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
     }
 
     /**

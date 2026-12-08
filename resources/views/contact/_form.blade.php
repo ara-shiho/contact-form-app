@@ -73,10 +73,23 @@
 
 <!-- 電話番号 -->
 @php
-    $telParts = explode('-', old('tel', ''));
-    $tel1 = old('tel1', $telParts[0] ?? '');
-    $tel2 = old('tel2', $telParts[1] ?? '');
-    $tel3 = old('tel3', $telParts[2] ?? '');
+    $rawTel = old('tel', '');
+    $digits = preg_replace('/\D/', '', (string) $rawTel);
+
+    if (str_contains((string) $rawTel, '-')) {
+        $telParts = explode('-', (string) $rawTel);
+        $defaultTel1 = $telParts[0] ?? '';
+        $defaultTel2 = $telParts[1] ?? '';
+        $defaultTel3 = $telParts[2] ?? '';
+    } else {
+        $defaultTel1 = substr($digits, 0, 3);
+        $defaultTel2 = substr($digits, 3, 4);
+        $defaultTel3 = substr($digits, 7, 4);
+    }
+
+    $tel1 = old('tel1', $defaultTel1);
+    $tel2 = old('tel2', $defaultTel2);
+    $tel3 = old('tel3', $defaultTel3);
 @endphp
 <div class="grid grid-cols-3 gap-8 mb-4">
     <div class="col-span-1 flex items-center">
@@ -89,15 +102,15 @@
         <div class="flex items-center gap-2">
             <input type="tel" name="tel1" id="tel1" placeholder="080" value="{{ $tel1 }}"
                 maxlength="4"
-                class="w-28 px-4 py-3 bg-[#f5f5f5] border-0 text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-300" />
+                class="w-28 px-4 py-3 bg-[#f5f5f5] border-0 text-center text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-300" />
             <span class="text-gray-500">-</span>
             <input type="tel" name="tel2" id="tel2" placeholder="1234" value="{{ $tel2 }}"
                 maxlength="4"
-                class="w-28 px-4 py-3 bg-[#f5f5f5] border-0 text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-300" />
+                class="w-28 px-4 py-3 bg-[#f5f5f5] border-0 text-center text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-300" />
             <span class="text-gray-500">-</span>
             <input type="tel" name="tel3" id="tel3" placeholder="5678" value="{{ $tel3 }}"
                 maxlength="4"
-                class="w-28 px-4 py-3 bg-[#f5f5f5] border-0 text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-300" />
+                class="w-28 px-4 py-3 bg-[#f5f5f5] border-0 text-center text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-300" />
         </div>
         <input type="hidden" name="tel" id="tel" value="{{ old('tel') }}">
         @error('tel')
